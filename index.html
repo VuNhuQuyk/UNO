@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>UNO PREPARING FOR DEATH</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <section id="lobby" class="screen active">
+      <div class="lobby-card">
+        <div class="logo p5" aria-label="UNO PREPARING FOR DEATH">
+          <div class="logo-row logo-uno">
+            <span class="p5c r1">U</span><span class="p5c r2">N</span><span class="p5c r3">O</span>
+          </div>
+          <div class="logo-row logo-sub">
+            <span class="p5c s1">P</span><span class="p5c s2">R</span><span class="p5c s3">E</span><span class="p5c s4">P</span><span class="p5c s5">A</span><span class="p5c s6">R</span><span class="p5c s7">I</span><span class="p5c s8">N</span><span class="p5c s9">G</span>
+            <span class="p5-gap"></span>
+            <span class="p5c s10">F</span><span class="p5c s11">O</span><span class="p5c s12">R</span>
+            <span class="p5-gap"></span>
+            <span class="p5c s13">D</span><span class="p5c s14">E</span><span class="p5c s15">A</span><span class="p5c s16">T</span><span class="p5c s17">H</span>
+          </div>
+        </div>
+        <p class="tagline">30 lá = loại · Súng 1/6</p>
+        <input id="nameInput" type="text" maxlength="16" placeholder="Tên của bạn" autocomplete="off" />
+        <div class="lobby-actions">
+          <button id="createBtn" class="btn primary">Tạo phòng</button>
+          <div class="join-row">
+            <input id="codeInput" type="text" maxlength="6" placeholder="Mã phòng" autocomplete="off" />
+            <button id="joinBtn" class="btn secondary">Vào phòng</button>
+          </div>
+        </div>
+        <p id="lobbyError" class="error-text"></p>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <header class="top-bar">
+        <div class="room-info">
+          <span class="room-code" id="roomCodeDisplay">------</span>
+          <button id="copyCodeBtn" class="icon-btn" title="Sao chép mã">📋</button>
+        </div>
+        <div class="status-msg" id="statusMsg">Đang chờ...</div>
+        <div class="top-right">
+          <span id="shotsBadge" class="badge gun-badge">🔫 0</span>
+          <span id="deckCount" class="badge">🃏 0</span>
+          <span id="directionBadge" class="badge">↻</span>
+        </div>
+      </header>
+
+      <div class="players-strip" id="playersStrip"></div>
+
+      <div class="table-area">
+        <div class="discard-zone">
+          <div id="topCard" class="card-slot"></div>
+          <div id="activeColor" class="color-indicator"></div>
+        </div>
+        <div class="deck-zone" id="deckZone">
+          <div class="deck-back"></div>
+          <span class="deck-label">Rút</span>
+        </div>
+        <div id="pendingDrawBadge" class="pending-draw hidden">+0</div>
+      </div>
+
+      <div class="hand-area">
+        <div class="hand-controls">
+          <button id="unoBtn" class="btn uno hidden">UNO!</button>
+          <button id="loadAmmoBtn" class="btn ammo hidden">Nạp (3 Wild)</button>
+          <button id="shootBtn" class="btn shoot hidden">Bắn 🔫</button>
+          <button id="drawBtn" class="btn draw hidden">Rút bài</button>
+        </div>
+        <div id="hand" class="hand"></div>
+      </div>
+
+      <div id="startPanel" class="start-panel hidden">
+        <p>Bạn là chủ phòng. Khi đủ người, nhấn bắt đầu.</p>
+        <button id="startBtn" class="btn primary">Bắt đầu ván</button>
+      </div>
+
+      <div id="winnerOverlay" class="overlay hidden">
+        <div class="overlay-card">
+          <h2 id="winnerText">Chiến thắng!</h2>
+          <button id="backLobbyBtn" class="btn primary">Về sảnh</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="pickerModal" class="overlay hidden">
+      <div class="overlay-card picker">
+        <h3 id="pickerTitle">Chọn màu</h3>
+        <div id="colorChoices" class="color-choices">
+          <button data-color="red" class="color-btn red" title="Đỏ"></button>
+          <button data-color="yellow" class="color-btn yellow" title="Vàng"></button>
+          <button data-color="green" class="color-btn green" title="Xanh lá"></button>
+          <button data-color="blue" class="color-btn blue" title="Xanh dương"></button>
+          <button data-color="orange" class="color-btn orange" title="Cam"></button>
+          <button data-color="purple" class="color-btn purple" title="Tím"></button>
+        </div>
+        <div id="targetChoices" class="target-choices hidden"></div>
+        <div id="tradeHint" class="trade-hint hidden">Chọn người, rồi nhập index lá của họ để đổi.</div>
+        <button id="cancelPicker" class="btn ghost">Hủy</button>
+      </div>
+    </div>
+
+    <!-- Shoot target picker -->
+    <div id="shootModal" class="overlay hidden">
+      <div class="overlay-card picker">
+        <h3>Chọn mục tiêu</h3>
+        <div id="shootTargets" class="target-choices"></div>
+        <button id="cancelShoot" class="btn ghost">Hủy</button>
+      </div>
+    </div>
+
+    <!-- Shoot animation -->
+    <div id="shootAnim" class="shoot-anim hidden">
+      <div class="shoot-flash"></div>
+      <div class="shoot-text" id="shootAnimText"></div>
+    </div>
+
+    <div id="tooltip" class="tooltip hidden"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
